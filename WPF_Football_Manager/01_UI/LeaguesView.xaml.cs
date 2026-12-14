@@ -1,29 +1,28 @@
-﻿using WPF_Football_Manager.BLL;
-using WPF_Football_Manager.Models;
-using System;
+﻿using System;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using WPF_Football_Manager.BLL;
+using WPF_Football_Manager.Models;
 
 namespace WPF_Football_Manager.UI
 {
-    public partial class LeaguesWindow : Window
+    public partial class LeaguesView : UserControl
     {
         private readonly LeaguesService _leagueService = new LeaguesService();
         private int _selectedLeagueId = -1;
 
-        public LeaguesWindow()
+        public LeaguesView()
         {
             InitializeComponent();
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             LoadLeagues();
         }
 
-        // Управление на лиги
         private void LoadLeagues()
         {
             try
@@ -134,7 +133,6 @@ namespace WPF_Football_Manager.UI
             }
         }
 
-        // Управление на участници (клубове в лигата)
         private void RefreshParticipants()
         {
             if (_selectedLeagueId == -1)
@@ -175,7 +173,6 @@ namespace WPF_Football_Manager.UI
             RefreshParticipants();
         }
 
-        // Генератор и управление на срещи
         private void RefreshSchedule()
         {
             if (_selectedLeagueId == -1)
@@ -265,7 +262,10 @@ namespace WPF_Football_Manager.UI
                 awayTeamId,
                 homeTeamName,
                 awayTeamName,
-                matchDate);
+                matchDate)
+            {
+                Owner = Window.GetWindow(this)
+            };
             wnd.ShowDialog();
             RefreshSchedule();
         }

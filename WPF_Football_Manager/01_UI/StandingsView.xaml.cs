@@ -1,25 +1,25 @@
-﻿using WPF_Football_Manager.BLL;
-using WPF_Football_Manager.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
+using WPF_Football_Manager.BLL;
+using WPF_Football_Manager.Models;
 
 namespace WPF_Football_Manager.UI
 {
-    public partial class StandingsWindow : Window
+    public partial class StandingsView : UserControl
     {
         private readonly LeaguesService _leaguesService = new LeaguesService();
         private readonly StandingsService _standingsService = new StandingsService();
         private bool _isInitializing = true;
 
-        public StandingsWindow()
+        public StandingsView()
         {
             InitializeComponent();
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             LoadLeaguesComboBox();
         }
