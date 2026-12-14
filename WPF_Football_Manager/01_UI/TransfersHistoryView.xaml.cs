@@ -1,21 +1,21 @@
-﻿using WPF_Football_Manager.BLL;
-using System;
+﻿using System;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
+using WPF_Football_Manager.BLL;
 
 namespace WPF_Football_Manager.UI
 {
-    public partial class TransfersHistoryWindow : Window
+    public partial class TransfersHistoryView : UserControl
     {
         private readonly PlayerService _playerService = new PlayerService();
 
-        public TransfersHistoryWindow()
+        public TransfersHistoryView()
         {
             InitializeComponent();
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
             RefreshGrid();
         }
