@@ -1,25 +1,26 @@
-﻿using System;
+﻿using WPF_Football_Manager.BLL;
+using WPF_Football_Manager.Models;
+using System;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
-using WPF_Football_Manager.BLL;
-using WPF_Football_Manager.Models;
+using System.Windows.Media;
 
 namespace WPF_Football_Manager.UI
 {
-    public partial class PlayersView : UserControl
+    public partial class PlayersWindow : Window
     {
         private readonly PlayerService _playerService = new PlayerService();
         private readonly ClubService _clubService = new ClubService();
         private int _selectedPlayerId = -1;
         private bool _isInitializing = true;
 
-        public PlayersView()
+        public PlayersWindow()
         {
             InitializeComponent();
         }
 
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             _isInitializing = true;
 
@@ -31,11 +32,10 @@ namespace WPF_Football_Manager.UI
             cboFilterPosition.SelectedIndex = 0;
 
             string positionLegend =
-                "Съкращения на позициите:\n" +
-                "• GK — Вратар (Goalkeeper)\n" +
-                "• DF — Защитник (Defender)\n" +
-                "• MF — Полузащитник (Midfielder)\n" +
-                "• FW — Нападател (Forward)";
+                "GK - Вратар (Goalkeeper)\n" +
+                "DF - Защитник (Defender)\n" +
+                "MF - Полузащитник (Midfielder)\n" +
+                "FW - Нападател (Forward)";
 
             cboPosition.ToolTip = positionLegend;
             cboFilterPosition.ToolTip = positionLegend;
@@ -118,6 +118,29 @@ namespace WPF_Football_Manager.UI
                 {
                     row["status_bg"] = statusInDb;
                 }
+            }
+        }
+
+        private void dgvPlayers_LoadingRow(object sender, DataGridRowEventArgs e)
+        {
+            if (e.Row.Item is not DataRowView dataRow)
+            {
+                return;
+            }
+
+            string statusInDb = dataRow["status"]?.ToString() ?? "";
+
+            if (statusInDb == "Injured" || statusInDb == "Контузен")
+            {
+                e.Row.Background = new SolidColorBrush(Color.FromRgb(255, 220, 220));
+            }
+            else if (statusInDb == "Suspended" || statusInDb == "Наказан")
+            {
+                e.Row.Background = new SolidColorBrush(Color.FromRgb(255, 255, 200));
+            }
+            else
+            {
+                e.Row.Background = Brushes.White;
             }
         }
 
@@ -222,11 +245,6 @@ namespace WPF_Football_Manager.UI
         {
             if (dgvPlayers.SelectedItem is not DataRowView dataRow)
             {
-                MessageBox.Show(
-                    "Моля, първо изберете играч от таблицата!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
                 return;
             }
 
@@ -237,12 +255,9 @@ namespace WPF_Football_Manager.UI
                 : null;
             string cName = dataRow["club_name"]?.ToString() ?? "Свободен агент";
 
-            TransfersWindow transferWnd = new TransfersWindow(pId, pName, cId, cName)
-            {
-                Owner = Window.GetWindow(this)
-            };
+            TransfersWindow transferWnd = new TransfersWindow(pId, pName, cId, cName);
             transferWnd.ShowDialog();
-            ApplyFilters();
+            LoadPlayers();
         }
 
         private void dgvPlayers_SelectionChanged(object sender, SelectionChangedEventArgs e)

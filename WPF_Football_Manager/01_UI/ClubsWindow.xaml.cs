@@ -1,23 +1,23 @@
-﻿using System;
+﻿using WPF_Football_Manager.BLL;
+using WPF_Football_Manager.Models;
+using System;
 using System.Data;
 using System.Windows;
 using System.Windows.Controls;
-using WPF_Football_Manager.BLL;
-using WPF_Football_Manager.Models;
 
 namespace WPF_Football_Manager.UI
 {
-    public partial class ClubsView : UserControl
+    public partial class ClubsWindow : Window
     {
         private readonly ClubService _service = new ClubService();
         private int _selectedId = -1;
 
-        public ClubsView()
+        public ClubsWindow()
         {
             InitializeComponent();
         }
 
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
+        private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             LoadClubs();
             ClearInputs();
@@ -173,6 +173,7 @@ namespace WPF_Football_Manager.UI
 
             _selectedId = -1;
             dgvClubs.SelectedItem = null;
+
             txtName.Focus();
         }
 
