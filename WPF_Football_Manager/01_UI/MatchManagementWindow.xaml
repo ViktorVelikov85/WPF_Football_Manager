@@ -3,18 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="Управление на мач"
-        Width="880"
-        Height="740"
-        MinWidth="760"
-        MinHeight="640"
+        Width="860"
+        Height="700"
+        MinWidth="740"
+        MinHeight="600"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="{materialDesign:MaterialDesignFont}"
-        FontSize="15"
+        FontSize="14"
         Loaded="Window_Loaded">
 
-    <Grid Margin="20">
+    <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="16" />
@@ -24,41 +24,50 @@
         </Grid.RowDefinitions>
 
         <!-- ГОРНА КАРТА: Табло с резултата -->
-        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Padding="20,16">
+        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Padding="24,18">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="170" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <TextBlock x:Name="lblHomeTeam"
                            Grid.Column="0"
                            Text="Домакин"
-                           FontSize="22"
+                           FontSize="19"
                            FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            TextAlignment="Right"
                            VerticalAlignment="Center" />
 
-                <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock x:Name="lblResult"
-                               Text="0 - 0"
-                               FontSize="34"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource AccentPrimaryBrush}"
-                               TextAlignment="Center" />
-                    <TextBlock Text="РЕЗУЛТАТ"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextSecondaryBrush}"
-                               TextAlignment="Center" />
-                </StackPanel>
+                <Border Grid.Column="1"
+                        Background="{DynamicResource SubtleSurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,6"
+                        Margin="18,0"
+                        VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock x:Name="lblResult"
+                                   Text="0 - 0"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentPrimaryBrush}"
+                                   TextAlignment="Center" />
+                        <TextBlock Text="РЕЗУЛТАТ"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
 
                 <TextBlock x:Name="lblAwayTeam"
                            Grid.Column="2"
                            Text="Гост"
-                           FontSize="22"
+                           FontSize="19"
                            FontWeight="Bold"
                            Foreground="{DynamicResource TextPrimaryBrush}"
                            TextAlignment="Left"
@@ -80,8 +89,6 @@
 
                 <DataGrid x:Name="dgvEvents"
                           Grid.Row="1"
-                          FontSize="15"
-                          RowHeight="40"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserAddRows="False"
@@ -90,11 +97,7 @@
                           HeadersVisibility="Column"
                           SelectionMode="Single"
                           SelectionUnit="FullRow"
-                          HorizontalScrollBarVisibility="Auto"
-                          Background="{DynamicResource CardBackgroundBrush}"
-                          Foreground="{DynamicResource TextPrimaryBrush}"
-                          BorderBrush="{DynamicResource BorderSubtleBrush}"
-                          BorderThickness="1">
+                          HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Мин."
                                             Binding="{Binding minute}"
@@ -110,7 +113,14 @@
 
                         <DataGridTextColumn Header="Събитие"
                                             Binding="{Binding event_type}"
-                                            Width="165" />
+                                            Width="160">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
 
                         <DataGridTextColumn Header="Играч"
                                             Binding="{Binding player_name}"
@@ -127,32 +137,32 @@
         </Border>
 
         <!-- ДОЛНА КАРТА: Добавяне / Изтриване на събитие -->
-        <Border Grid.Row="4" Style="{StaticResource AppCardStyle}">
+        <Border Grid.Row="4" Style="{StaticResource AppCardStyle}" Padding="18,16">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="105" />
+                    <ColumnDefinition Width="95" />
                     <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="175" />
                     <ColumnDefinition Width="12" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="14" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <TextBox x:Name="txtMinute"
                          Grid.Column="0"
                          Text="0"
-                         FontSize="15.5"
+                         FontSize="14"
                          VerticalAlignment="Center"
-                         materialDesign:HintAssist.Hint="Минута"
-                         ToolTip="Минута от мача (от 0 до 120)" />
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Минута" />
 
                 <ComboBox x:Name="cboEventType"
                           Grid.Column="2"
-                          FontSize="15.5"
+                          FontSize="14"
                           VerticalAlignment="Center"
-                          materialDesign:HintAssist.Hint="Вид събитие"
-                          ToolTip="Изберете тип събитие (Гол, Жълт картон, Червен картон или Фаул)">
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Вид събитие">
                     <ComboBoxItem Content="Гол" />
                     <ComboBoxItem Content="Жълт картон" />
                     <ComboBoxItem Content="Червен картон" />
@@ -161,27 +171,25 @@
 
                 <ComboBox x:Name="cboPlayers"
                           Grid.Column="4"
-                          FontSize="15.5"
+                          FontSize="14"
                           VerticalAlignment="Center"
-                          materialDesign:HintAssist.Hint="Футболист"
-                          ToolTip="Списък с всички играчи от двата участващи отбора" />
+                          Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                          materialDesign:HintAssist.Hint="Футболист" />
 
                 <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="btnAddEvent"
                             Content="Добави"
                             Style="{StaticResource SuccessButtonStyle}"
-                            Height="42"
-                            Padding="18,0"
-                            Margin="0,0,10,0"
-                            ToolTip="Записва събитието и автоматично обновява резултата"
+                            Height="40"
+                            Padding="16,0"
+                            Margin="0,0,8,0"
                             Click="btnAddEvent_Click" />
 
                     <Button x:Name="btnRemoveEvent"
                             Content="Изтрий"
                             Style="{StaticResource DangerButtonStyle}"
-                            Height="42"
-                            Padding="18,0"
-                            ToolTip="Изтрива избраното от хронологията събитие"
+                            Height="40"
+                            Padding="16,0"
                             Click="btnRemoveEvent_Click" />
                 </StackPanel>
             </Grid>

@@ -27,12 +27,12 @@ namespace WPF_Football_Manager.UI
         {
             try
             {
-                DataTable dt = _service.GetAllClubs();
-                dgvClubs.ItemsSource = dt.DefaultView;
+                DataTable clubs = _service.GetAllClubs();
+                dgvClubs.ItemsSource = clubs.DefaultView;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Грешка при зареждане на клубове: " + ex.Message);
+                MessageBox.Show("Грешка при зареждане на клубове: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -40,18 +40,18 @@ namespace WPF_Football_Manager.UI
         {
             if (string.IsNullOrWhiteSpace(txtName.Text))
             {
-                MessageBox.Show("Моля, въведете име на отбор!");
+                MessageBox.Show("Моля, въведете име на отбор!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var club = MapInputsToModel();
+            Club club = MapInputsToModel();
             if (_service.SaveClub(club, true, out string message))
             {
                 FinishOperation(message);
             }
             else
             {
-                MessageBox.Show(message);
+                MessageBox.Show(message, "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -59,11 +59,11 @@ namespace WPF_Football_Manager.UI
         {
             if (_selectedId == -1)
             {
-                MessageBox.Show("Моля, изберете клуб от списъка!");
+                MessageBox.Show("Моля, изберете клуб от списъка!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            var club = MapInputsToModel();
+            Club club = MapInputsToModel();
             club.Id = _selectedId;
 
             if (_service.SaveClub(club, false, out string message))
@@ -72,7 +72,7 @@ namespace WPF_Football_Manager.UI
             }
             else
             {
-                MessageBox.Show(message);
+                MessageBox.Show(message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -80,49 +80,41 @@ namespace WPF_Football_Manager.UI
         {
             if (_selectedId == -1)
             {
-                MessageBox.Show(
-                    "Моля, изберете клуб от таблицата за изтриване!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, изберете клуб от таблицата за изтриване!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            string clubName = "този отбор";
-            if (dgvClubs.SelectedItem is DataRowView selectedRow)
-            {
-                clubName = selectedRow["name"]?.ToString() ?? "този отбор";
-            }
+            string clubName = dgvClubs.SelectedItem is DataRowView selectedRow
+                ? selectedRow["name"]?.ToString() ?? "този отбор"
+                : "този отбор";
 
             string confirmMessage =
-                $"ВНИМАНИЕ!\n\nСигурни ли сте, че искате да изтриете отбор '{clubName}'?\n\n" +
-                "Това действие е необратимо и ЩЕ ИЗТРИЕ ОЩЕ:\n" +
-                "• Всички мачове, в които отборът участва (домакин или гост)\n" +
-                "• Всички футболисти, играещи в този отбор\n" +
-                "• Статистиката за голове, картони и фалове от тези мачове";
+                $"Сигурни ли сте, че искате да изтриете отбор '{clubName}'? " +
+                "Действието ще изтрие още: " +
+                "• Всички мачове с участието на отбора " +
+                "• Всички футболисти, картотекирани в клуба " +
+                "• Статистиката за голове, картони и фалове от тези срещи";
 
             MessageBoxResult result = MessageBox.Show(
                 confirmMessage,
-                "Потвърждение за ИЗТРИВАНЕ",
+                "Потвърждение за изтриване",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning,
                 MessageBoxResult.No);
 
-            if (result == MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes)
             {
-                try
-                {
-                    _service.DeleteClub(_selectedId);
-                    FinishOperation("Клубът и всички свързани с него мачове и играчи бяха изтрити успешно!");
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        "Грешка при изтриване: " + ex.Message,
-                        "Грешка",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                }
+                return;
+            }
+
+            try
+            {
+                _service.DeleteClub(_selectedId);
+                FinishOperation("Клубът и всички свързани с него данни бяха изтрити успешно!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Грешка при изтриване: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -134,11 +126,10 @@ namespace WPF_Football_Manager.UI
             }
 
             _selectedId = Convert.ToInt32(dataRow["id"]);
-
-            txtName.Text = dataRow["name"]?.ToString() ?? "";
-            txtCity.Text = dataRow["city"]?.ToString() ?? "";
-            txtStadium.Text = dataRow["stadium"]?.ToString() ?? "";
-            txtCreatedIn.Text = dataRow["founded_year"]?.ToString() ?? "";
+            txtName.Text = dataRow["name"]?.ToString() ?? string.Empty;
+            txtCity.Text = dataRow["city"]?.ToString() ?? string.Empty;
+            txtStadium.Text = dataRow["stadium"]?.ToString() ?? string.Empty;
+            txtCreatedIn.Text = dataRow["founded_year"]?.ToString() ?? string.Empty;
         }
 
         private Club MapInputsToModel()
@@ -154,12 +145,7 @@ namespace WPF_Football_Manager.UI
 
         private void FinishOperation(string message)
         {
-            MessageBox.Show(
-                message,
-                "Информация",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-
+            MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
             LoadClubs();
             ClearInputs();
         }

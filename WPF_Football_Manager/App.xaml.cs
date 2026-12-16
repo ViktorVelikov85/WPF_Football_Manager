@@ -8,7 +8,7 @@ namespace WPF_Football_Manager
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            ThemeManager.ApplyTheme(false);
+            ThemeManager.ApplyTheme(true);
         }
     }
 }

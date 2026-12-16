@@ -27,10 +27,10 @@ namespace WPF_Football_Manager.UI
         {
             try
             {
-                DataTable dt = _leagueService.GetLeagues();
-                dgvLeagues.ItemsSource = dt.DefaultView;
+                DataTable leagues = _leagueService.GetLeagues();
+                dgvLeagues.ItemsSource = leagues.DefaultView;
 
-                if (dt.Rows.Count > 0)
+                if (leagues.Rows.Count > 0)
                 {
                     dgvLeagues.SelectedIndex = 0;
                 }
@@ -41,7 +41,7 @@ namespace WPF_Football_Manager.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Грешка при зареждане на лиги: " + ex.Message);
+                MessageBox.Show("Грешка при зареждане на лиги: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -53,8 +53,8 @@ namespace WPF_Football_Manager.UI
             }
 
             _selectedLeagueId = Convert.ToInt32(dataRow["id"]);
-            txtName.Text = dataRow["name"]?.ToString() ?? "";
-            txtSeason.Text = dataRow["season"]?.ToString() ?? "";
+            txtName.Text = dataRow["name"]?.ToString() ?? string.Empty;
+            txtSeason.Text = dataRow["season"]?.ToString() ?? string.Empty;
 
             RefreshParticipants();
             RefreshSchedule();
@@ -68,18 +68,14 @@ namespace WPF_Football_Manager.UI
                 Season = txtSeason.Text.Trim()
             };
 
-            if (_leagueService.SaveLeague(league, true, out string msg))
+            if (_leagueService.SaveLeague(league, true, out string message))
             {
-                MessageBox.Show(msg);
+                MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 LoadLeagues();
             }
             else
             {
-                MessageBox.Show(
-                    msg,
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show(message, "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -97,18 +93,14 @@ namespace WPF_Football_Manager.UI
                 Season = txtSeason.Text.Trim()
             };
 
-            if (_leagueService.SaveLeague(league, false, out string msg))
+            if (_leagueService.SaveLeague(league, false, out string message))
             {
-                MessageBox.Show(msg);
+                MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 LoadLeagues();
             }
             else
             {
-                MessageBox.Show(
-                    msg,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show(message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -140,8 +132,7 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            DataTable participants = _leagueService.GetParticipants(_selectedLeagueId);
-            dgvParticipants.ItemsSource = participants.DefaultView;
+            dgvParticipants.ItemsSource = _leagueService.GetParticipants(_selectedLeagueId).DefaultView;
 
             DataTable available = _leagueService.GetAvailableClubs(_selectedLeagueId);
             cboAvailableClubs.ItemsSource = available.DefaultView;
@@ -180,8 +171,7 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            DataTable schedule = _leagueService.GetSchedule(_selectedLeagueId);
-            dgvSchedule.ItemsSource = schedule.DefaultView;
+            dgvSchedule.ItemsSource = _leagueService.GetSchedule(_selectedLeagueId).DefaultView;
         }
 
         private void btnGenerateSchedule_Click(object sender, RoutedEventArgs e)
@@ -192,31 +182,24 @@ namespace WPF_Football_Manager.UI
             }
 
             MessageBoxResult result = MessageBox.Show(
-                "Генериране на нова програма (всяка събота)? Старата ще се изтрие!",
+                "Генериране на нова програма (всяка събота)? Текущата програма ще бъде презаписана!",
                 "Потвърждение",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
-            if (result == MessageBoxResult.Yes)
+            if (result != MessageBoxResult.Yes)
             {
-                if (_leagueService.GenerateFullSchedule(_selectedLeagueId, out string msg))
-                {
-                    MessageBox.Show(
-                        msg,
-                        "Информация",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                return;
+            }
 
-                    RefreshSchedule();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        msg,
-                        "Грешка",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                }
+            if (_leagueService.GenerateFullSchedule(_selectedLeagueId, out string message))
+            {
+                MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
+                RefreshSchedule();
+            }
+            else
+            {
+                MessageBox.Show(message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -228,35 +211,27 @@ namespace WPF_Football_Manager.UI
             }
         }
 
-        private void btnManageMatch_Click(object sender, RoutedEventArgs e)
-        {
-            OpenMatchManagement();
-        }
+        private void btnManageMatch_Click(object sender, RoutedEventArgs e) => OpenMatchManagement();
 
         private void OpenMatchManagement()
         {
             if (dgvSchedule.SelectedItem is not DataRowView matchRow)
             {
-                MessageBox.Show(
-                    "Моля, първо изберете мач от програмата!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("Моля, първо изберете мач от програмата!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             int matchId = Convert.ToInt32(matchRow["id"]);
             int homeTeamId = Convert.ToInt32(matchRow["home_team_id"]);
             int awayTeamId = Convert.ToInt32(matchRow["away_team_id"]);
-
-            string homeTeamName = matchRow["home_team"]?.ToString() ?? "";
-            string awayTeamName = matchRow["away_team"]?.ToString() ?? "";
+            string homeTeamName = matchRow["home_team"]?.ToString() ?? string.Empty;
+            string awayTeamName = matchRow["away_team"]?.ToString() ?? string.Empty;
 
             DateTime matchDate = matchRow["match_date"] != DBNull.Value
                 ? Convert.ToDateTime(matchRow["match_date"])
                 : DateTime.Today;
 
-            MatchManagementWindow wnd = new MatchManagementWindow(
+            var matchWindow = new MatchManagementWindow(
                 matchId,
                 homeTeamId,
                 awayTeamId,
@@ -266,7 +241,8 @@ namespace WPF_Football_Manager.UI
             {
                 Owner = Window.GetWindow(this)
             };
-            wnd.ShowDialog();
+
+            matchWindow.ShowDialog();
             RefreshSchedule();
         }
 
@@ -281,9 +257,6 @@ namespace WPF_Football_Manager.UI
             txtName.Focus();
         }
 
-        private void btnClear_Click(object sender, RoutedEventArgs e)
-        {
-            ClearInputs();
-        }
+        private void btnClear_Click(object sender, RoutedEventArgs e) => ClearInputs();
     }
 }

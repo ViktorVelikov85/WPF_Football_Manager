@@ -1,9 +1,9 @@
-﻿using WPF_Football_Manager.DAL;
-using WPF_Football_Manager.Models;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using WPF_Football_Manager.DAL;
+using WPF_Football_Manager.Models;
 
 namespace WPF_Football_Manager.BLL
 {
@@ -12,127 +12,132 @@ namespace WPF_Football_Manager.BLL
         private readonly MatchesRepository _matchesRepo = new MatchesRepository();
         private readonly LeaguesService _leaguesService = new LeaguesService();
 
+        /// <summary>
+        /// Изчислява временното класиране за дадена лига и подрежда отборите по:
+        /// 1) Точки, 2) Баланс в директните срещи, 3) Голова разлика, 4) Общо вкарани голове.
+        /// </summary>
         public List<Standing> GetStandings(int leagueId)
         {
-            // Вземаме всички отбори в тази лига, за да присъстват в класирането (дори с 0 мача)
             DataTable dtClubs = _leaguesService.GetParticipants(leagueId);
-            var standingsDict = new Dictionary<int, Standing>();
+            var standingsMap = new Dictionary<int, Standing>();
 
+            // Инициализираме запис за всеки участник, за да присъстват и отборите с 0 изиграни мача
             foreach (DataRow row in dtClubs.Rows)
             {
                 int clubId = Convert.ToInt32(row["id"]);
-                standingsDict[clubId] = new Standing
+                standingsMap[clubId] = new Standing
                 {
                     ClubId = clubId,
-                    ClubName = row["name"].ToString()
+                    ClubName = row["name"]?.ToString() ?? string.Empty
                 };
             }
 
-            // Зареждаме всички мачове за лигата от базата данни
             DataTable dtMatches = _matchesRepo.GetMatchesByLeague(leagueId);
-            List<DataRow> playedMatches = new List<DataRow>();
+            var playedMatches = new List<DataRow>();
 
-            // Филтрираме само изиграните мачове и натрупваме статистиката
             foreach (DataRow row in dtMatches.Rows)
             {
-                if (Convert.ToBoolean(row["is_played"]))
+                if (!Convert.ToBoolean(row["is_played"]))
                 {
-                    playedMatches.Add(row); // Запазваме ги за изчисляване на директните срещи
+                    continue;
+                }
 
-                    int homeId = Convert.ToInt32(row["home_team_id"]);
-                    int awayId = Convert.ToInt32(row["away_team_id"]);
-                    int homeScore = Convert.ToInt32(row["home_score"]);
-                    int awayScore = Convert.ToInt32(row["away_score"]);
+                playedMatches.Add(row);
 
-                    // Проверка за сигурност дали отборите съществуват в речника
-                    if (!standingsDict.ContainsKey(homeId) || !standingsDict.ContainsKey(awayId)) continue;
+                int homeId = Convert.ToInt32(row["home_team_id"]);
+                int awayId = Convert.ToInt32(row["away_team_id"]);
+                int homeScore = Convert.ToInt32(row["home_score"]);
+                int awayScore = Convert.ToInt32(row["away_score"]);
 
-                    var homeTeam = standingsDict[homeId];
-                    var awayTeam = standingsDict[awayId];
+                if (!standingsMap.TryGetValue(homeId, out Standing? homeTeam) ||
+                    !standingsMap.TryGetValue(awayId, out Standing? awayTeam))
+                {
+                    continue;
+                }
 
-                    // Добавяме изигран мач и голове в статистиката
-                    homeTeam.MatchesPlayed++;
-                    awayTeam.MatchesPlayed++;
+                homeTeam.MatchesPlayed++;
+                awayTeam.MatchesPlayed++;
 
-                    homeTeam.GoalsFor += homeScore;
-                    homeTeam.GoalsAgainst += awayScore;
+                homeTeam.GoalsFor += homeScore;
+                homeTeam.GoalsAgainst += awayScore;
 
-                    awayTeam.GoalsFor += awayScore;
-                    awayTeam.GoalsAgainst += homeScore;
+                awayTeam.GoalsFor += awayScore;
+                awayTeam.GoalsAgainst += homeScore;
 
-                    // Изчисляване на изхода от мача (Победи, Равни, Загуби)
-                    if (homeScore > awayScore)
-                    {
-                        homeTeam.Wins++;
-                        awayTeam.Losses++;
-                    }
-                    else if (homeScore == awayScore)
-                    {
-                        homeTeam.Draws++;
-                        awayTeam.Draws++;
-                    }
-                    else
-                    {
-                        homeTeam.Losses++;
-                        awayTeam.Wins++;
-                    }
+                if (homeScore > awayScore)
+                {
+                    homeTeam.Wins++;
+                    awayTeam.Losses++;
+                }
+                else if (homeScore == awayScore)
+                {
+                    homeTeam.Draws++;
+                    awayTeam.Draws++;
+                }
+                else
+                {
+                    homeTeam.Losses++;
+                    awayTeam.Wins++;
                 }
             }
 
-            // Преобразуваме речника в списък за сортиране
-            List<Standing> standingsList = standingsDict.Values.ToList();
+            List<Standing> standingsList = standingsMap.Values.ToList();
 
-            // Сортиране на класирането по официалните критерии
             standingsList.Sort((teamA, teamB) =>
             {
-                // Критерий 1: Точки (низходящ ред)
-                int compare = teamB.Points.CompareTo(teamA.Points);
-                if (compare != 0) return compare;
+                int pointsCompare = teamB.Points.CompareTo(teamA.Points);
+                if (pointsCompare != 0)
+                {
+                    return pointsCompare;
+                }
 
-                // Критерий 2: Директни срещи (при равенство в точките)
-                int h2hCompare = GetHeadToHeadResult(teamA.ClubId, teamB.ClubId, playedMatches);
-                if (h2hCompare != 0) return h2hCompare;
+                int headToHeadCompare = CompareHeadToHead(teamA.ClubId, teamB.ClubId, playedMatches);
+                if (headToHeadCompare != 0)
+                {
+                    return headToHeadCompare;
+                }
 
-                // Критерий 3: Голова разлика (низходящ ред)
-                compare = teamB.GoalDifference.CompareTo(teamA.GoalDifference);
-                if (compare != 0) return compare;
+                int goalDiffCompare = teamB.GoalDifference.CompareTo(teamA.GoalDifference);
+                if (goalDiffCompare != 0)
+                {
+                    return goalDiffCompare;
+                }
 
-                // Критерий 4: Отбелязани голове (низходящ ред)
                 return teamB.GoalsFor.CompareTo(teamA.GoalsFor);
             });
 
             return standingsList;
         }
 
-        // Помощен метод за изчисляване на баланса от директните срещи между два отбора
-        private int GetHeadToHeadResult(int teamAId, int teamBId, List<DataRow> playedMatches)
+        /// <summary>
+        /// Сравнява спечелените точки само от директните мачове между два отбора с равни точки.
+        /// </summary>
+        private static int CompareHeadToHead(int teamAId, int teamBId, List<DataRow> playedMatches)
         {
             int teamAPoints = 0;
             int teamBPoints = 0;
 
-            // Търсим мачове в изиграните срещи само между тези два конкретни отбора
-            foreach (var match in playedMatches)
+            foreach (DataRow match in playedMatches)
             {
-                int hId = Convert.ToInt32(match["home_team_id"]);
-                int aId = Convert.ToInt32(match["away_team_id"]);
-                int hScore = Convert.ToInt32(match["home_score"]);
-                int aScore = Convert.ToInt32(match["away_score"]);
+                int homeId = Convert.ToInt32(match["home_team_id"]);
+                int awayId = Convert.ToInt32(match["away_team_id"]);
+                int homeScore = Convert.ToInt32(match["home_score"]);
+                int awayScore = Convert.ToInt32(match["away_score"]);
 
-                if (hId == teamAId && aId == teamBId) // TeamA е домакин, TeamB е гост
+                if (homeId == teamAId && awayId == teamBId)
                 {
-                    if (hScore > aScore) teamAPoints += 3;
-                    else if (hScore == aScore) { teamAPoints += 1; teamBPoints += 1; }
+                    if (homeScore > awayScore) teamAPoints += 3;
+                    else if (homeScore == awayScore) { teamAPoints += 1; teamBPoints += 1; }
                     else teamBPoints += 3;
                 }
-                else if (hId == teamBId && aId == teamAId) // TeamB е домакин, TeamA е гост
+                else if (homeId == teamBId && awayId == teamAId)
                 {
-                    if (hScore > aScore) teamBPoints += 3;
-                    else if (hScore == aScore) { teamAPoints += 1; teamBPoints += 1; }
+                    if (homeScore > awayScore) teamBPoints += 3;
+                    else if (homeScore == awayScore) { teamAPoints += 1; teamBPoints += 1; }
                     else teamAPoints += 3;
                 }
             }
 
-            // Връщаме резултат за сортирането: teamB спрямо teamA (за низходящ ред)
             return teamBPoints.CompareTo(teamAPoints);
         }
     }

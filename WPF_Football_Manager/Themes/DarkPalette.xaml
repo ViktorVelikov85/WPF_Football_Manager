@@ -1,78 +1,67 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Приглушени акценти за тъмен режим -->
-    <Color x:Key="AccentPrimaryColor">#4BA38A</Color>
-    <Color x:Key="AccentSecondaryColor">#C98E52</Color>
+    <!-- Основни акценти -->
+    <Color x:Key="AccentPrimaryColor">#14B8A6</Color>
+    <Color x:Key="AccentSecondaryColor">#94A3B8</Color>
 
-    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimaryColor}" />
-    <SolidColorBrush x:Key="AccentSecondaryBrush" Color="{StaticResource AccentSecondaryColor}" />
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#264BA38A" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#14B8A6" />
+    <SolidColorBrush x:Key="AccentPrimaryHoverBrush" Color="#0D9488" />
+    <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#132A29" />
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#115E59" />
 
-    <!-- Дълбок градиентен фон (подчертава стъкления ефект) -->
-    <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0B1120" Offset="0.0" />
-        <GradientStop Color="#121C2E" Offset="0.5" />
-        <GradientStop Color="#182438" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- Повърхности и фонове (неутрален графит) -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0B0F17" />
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#111622" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#131926" />
+    <SolidColorBrush x:Key="DataGridSurfaceBrush" Color="#131926" />
+    <SolidColorBrush x:Key="TableHeaderBrush" Color="#1A2233" />
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#182030" />
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="#163533" />
+    <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#1A2233" />
 
-    <!-- Полупрозрачни стъклени повърхности -->
-    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#B8162033" />
-    <LinearGradientBrush x:Key="CardBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#A8243247" Offset="0.0" />
-        <GradientStop Color="#851A2436" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- Рамки и разделители -->
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#232D42" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#33415C" />
 
-    <!-- Контрастна повърхност за таблиците -->
-    <SolidColorBrush x:Key="DataGridSurfaceBrush" Color="#D9182234" />
+    <!-- Подсказки (ToolTip) -->
+    <SolidColorBrush x:Key="TooltipBackgroundBrush" Color="#1E293B" />
+    <SolidColorBrush x:Key="TooltipForegroundBrush" Color="#F8FAFC" />
 
-    <!-- Светлинен кант (Liquid Glass пречупване по ръба) -->
-    <LinearGradientBrush x:Key="GlassRimBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#66FFFFFF" Offset="0.0" />
-        <GradientStop Color="#22FFFFFF" Offset="0.5" />
-        <GradientStop Color="#38FFFFFF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#33445C" />
-    <SolidColorBrush x:Key="TooltipBackgroundBrush" Color="#0B1120" />
-    <SolidColorBrush x:Key="TooltipForegroundBrush" Color="#F1F5F9" />
-
-    <!-- Текст -->
+    <!-- Типография -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F1F5F9" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#64748B" />
 
-    <!-- Тонирани стъклени бутони -->
-    <LinearGradientBrush x:Key="SuccessBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#A63D8C73" Offset="0.0" />
-        <GradientStop Color="#8828614F" Offset="1.0" />
-    </LinearGradientBrush>
+    <!-- Семантични бутони -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#0D9488" />
+    <SolidColorBrush x:Key="SuccessHoverBrush" Color="#0F766E" />
 
-    <LinearGradientBrush x:Key="WarningBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#A64B7EB8" Offset="0.0" />
-        <GradientStop Color="#88315782" Offset="1.0" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="SecondaryBtnBackgroundBrush" Color="#1E293B" />
+    <SolidColorBrush x:Key="SecondaryBtnHoverBrush" Color="#273549" />
+    <SolidColorBrush x:Key="SecondaryBtnForegroundBrush" Color="#E2E8F0" />
 
-    <LinearGradientBrush x:Key="DangerBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#A6C45656" Offset="0.0" />
-        <GradientStop Color="#888F3838" Offset="1.0" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#2A161A" />
+    <SolidColorBrush x:Key="DangerSoftHoverBrush" Color="#3B1D23" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#F87171" />
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#5C262E" />
 
-    <LinearGradientBrush x:Key="NeutralBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#9964748B" Offset="0.0" />
-        <GradientStop Color="#80434F61" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="TransferBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#A6B87E46" Offset="0.0" />
-        <GradientStop Color="#8885572C" Offset="1.0" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="TransferBrush" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="TransferHoverBrush" Color="#FFFFFF" />
 
     <!-- Статус редове в таблицата с играчи -->
-    <SolidColorBrush x:Key="RowDefaultBrush" Color="#1E293B" />
-    <SolidColorBrush x:Key="RowInjuredBrush" Color="#382026" />
-    <SolidColorBrush x:Key="RowSuspendedBrush" Color="#362D1C" />
+    <SolidColorBrush x:Key="RowDefaultBrush" Color="#131926" />
+    <SolidColorBrush x:Key="RowInjuredBrush" Color="#27171C" />
+    <SolidColorBrush x:Key="RowSuspendedBrush" Color="#262115" />
 
     <!-- Графики в Статистика -->
-    <SolidColorBrush x:Key="ChartLineBrush" Color="#334155" />
-    <SolidColorBrush x:Key="ChartSeparatorBrush" Color="#273449" />
+    <SolidColorBrush x:Key="ChartLineBrush" Color="#232D42" />
+    <SolidColorBrush x:Key="ChartTrackBrush" Color="#1A2233" />
+    <SolidColorBrush x:Key="ChartGoldBrush" Color="#F59E0B" />
+    <SolidColorBrush x:Key="ChartSilverBrush" Color="#94A3B8" />
+    <SolidColorBrush x:Key="ChartBronzeBrush" Color="#D97706" />
+    <SolidColorBrush x:Key="ChartRedCardBrush" Color="#EF4444" />
+    <SolidColorBrush x:Key="ChartYellowCardBrush" Color="#FACC15" />
+    <SolidColorBrush x:Key="ChartFoulBrush" Color="#38BDF8" />
 </ResourceDictionary>

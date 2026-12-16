@@ -10,6 +10,9 @@ namespace WPF_Football_Manager.Themes
     {
         public static bool IsDarkTheme { get; private set; }
 
+        /// <summary>
+        /// Превключва цветовата палитра на приложението и синхронизира MaterialDesign темата.
+        /// </summary>
         public static void ApplyTheme(bool isDark)
         {
             IsDarkTheme = isDark;
@@ -31,14 +34,15 @@ namespace WPF_Football_Manager.Themes
 
             if (existingPalette != null)
             {
-                int idx = mergedDictionaries.IndexOf(existingPalette);
-                mergedDictionaries[idx] = newPalette;
+                int index = mergedDictionaries.IndexOf(existingPalette);
+                mergedDictionaries[index] = newPalette;
             }
             else
             {
                 mergedDictionaries.Add(newPalette);
             }
 
+            // Синхронизиране на вградените контроли от MaterialDesign с избрания режим
             var paletteHelper = new PaletteHelper();
             Theme mdTheme = paletteHelper.GetTheme();
             mdTheme.SetBaseTheme(isDark ? BaseTheme.Dark : BaseTheme.Light);

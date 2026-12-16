@@ -15,32 +15,21 @@ namespace WPF_Football_Manager.UI
             InitializeComponent();
         }
 
-        private void UserControl_Loaded(object sender, RoutedEventArgs e)
-        {
-            RefreshGrid();
-        }
+        private void UserControl_Loaded(object sender, RoutedEventArgs e) => RefreshGrid();
 
         private void RefreshGrid()
         {
             try
             {
                 string search = txtSearchNameTransfer.Text.Trim();
-                DataTable dt = _playerService.GetTransferHistory(search);
-                dgvTransfers.ItemsSource = dt.DefaultView;
+                dgvTransfers.ItemsSource = _playerService.GetTransferHistory(search).DefaultView;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Грешка при зареждане на историята: " + ex.Message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show("Грешка при зареждане на историята: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void txtSearchNameTransfer_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            RefreshGrid();
-        }
+        private void txtSearchNameTransfer_TextChanged(object sender, TextChangedEventArgs e) => RefreshGrid();
     }
 }

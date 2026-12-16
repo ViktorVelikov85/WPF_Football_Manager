@@ -2,6 +2,7 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using WPF_Football_Manager.Themes;
 
@@ -68,26 +69,28 @@ namespace WPF_Football_Manager.UI
             {
                 NavigateToView(
                     "Статистика на играчите",
-                    "Голмайстори, дисциплина (картони) и извършени фаулове",
+                    "Голмайстори, дисциплина (картони) и извършени фалове",
                     new PlayersStatisticsView());
             }
         }
 
+        /// <summary>
+        /// Сменя активния изглед и прилага дискретен преход (160 ms).
+        /// </summary>
         private void NavigateToView(string title, string subtitle, UserControl newView)
         {
             lblPageTitle.Text = title;
             lblPageSubtitle.Text = subtitle;
             MainContentHost.Content = newView;
 
-            // Плавна анимация при смяна на екрана (220 ms)
-            var duration = new Duration(TimeSpan.FromMilliseconds(220));
+            var duration = new Duration(TimeSpan.FromMilliseconds(160));
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
             var fadeAnim = new DoubleAnimation(0.0, 1.0, duration) { EasingFunction = ease };
-            var slideAnim = new DoubleAnimation(20.0, 0.0, duration) { EasingFunction = ease };
+            var slideAnim = new DoubleAnimation(10.0, 0.0, duration) { EasingFunction = ease };
 
             MainContentHost.BeginAnimation(OpacityProperty, fadeAnim);
-            ContentSlideTransform.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, slideAnim);
+            ContentSlideTransform.BeginAnimation(TranslateTransform.XProperty, slideAnim);
         }
 
         private void btnToggleTheme_Click(object sender, RoutedEventArgs e)
@@ -95,16 +98,8 @@ namespace WPF_Football_Manager.UI
             bool switchToDark = !ThemeManager.IsDarkTheme;
             ThemeManager.ApplyTheme(switchToDark);
 
-            if (switchToDark)
-            {
-                iconTheme.Kind = PackIconKind.WeatherSunny;
-                txtThemeLabel.Text = "Светла тема";
-            }
-            else
-            {
-                iconTheme.Kind = PackIconKind.WeatherNight;
-                txtThemeLabel.Text = "Тъмна тема";
-            }
+            iconTheme.Kind = switchToDark ? PackIconKind.WeatherSunny : PackIconKind.WeatherNight;
+            txtThemeLabel.Text = switchToDark ? "Светъл режим" : "Тъмен режим";
 
             if (MainContentHost.Content is PlayersStatisticsView statsView)
             {

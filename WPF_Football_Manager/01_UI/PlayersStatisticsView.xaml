@@ -1,19 +1,19 @@
 ﻿<UserControl x:Class="WPF_Football_Manager.UI.PlayersStatisticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             FontSize="15"
+             FontSize="14"
              Loaded="UserControl_Loaded">
 
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="20" />
             <ColumnDefinition Width="1.15*" />
-            <ColumnDefinition Width="18" />
+            <ColumnDefinition Width="20" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- КАРТА 1: Най-много голове -->
+        <!-- КАРТА 1: Голмайстори -->
         <Border Grid.Column="0" Style="{StaticResource AppCardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -21,10 +21,15 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0"
-                           Text="Най-много голове"
-                           Style="{StaticResource SectionTitleStyle}"
-                           HorizontalAlignment="Center" />
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock Text="Топ голмайстори"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" />
+                    <TextBlock Text="Водещи реализатори в първенствата"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,2,0,0" />
+                </StackPanel>
 
                 <Canvas x:Name="canvasPodium"
                         Grid.Row="1"
@@ -33,7 +38,7 @@
             </Grid>
         </Border>
 
-        <!-- КАРТА 2: Най-много картони -->
+        <!-- КАРТА 2: Дисциплина (Картони) -->
         <Border Grid.Column="2" Style="{StaticResource AppCardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -41,11 +46,24 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0"
-                           Text="Най-много картони"
-                           Style="{StaticResource SectionTitleStyle}"
-                           HorizontalAlignment="Center"
-                           ToolTip="Червена лента = червени картони, Жълта лента = жълти картони" />
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="Дисциплина (картони)"
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   Margin="0" />
+                        <TextBlock Text="Играчи с най-много наказания"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Border Width="8" Height="12" CornerRadius="2" Background="{DynamicResource ChartRedCardBrush}" />
+                        <TextBlock Text="Червени" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="5,0,10,0" VerticalAlignment="Center" />
+                        <Border Width="8" Height="12" CornerRadius="2" Background="{DynamicResource ChartYellowCardBrush}" />
+                        <TextBlock Text="Жълти" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DockPanel>
 
                 <Canvas x:Name="canvasMostCards"
                         Grid.Row="1"
@@ -54,7 +72,7 @@
             </Grid>
         </Border>
 
-        <!-- КАРТА 3: Най-много фалове -->
+        <!-- КАРТА 3: Извършени фалове -->
         <Border Grid.Column="4" Style="{StaticResource AppCardStyle}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -62,10 +80,15 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="0"
-                           Text="Най-много фалове"
-                           Style="{StaticResource SectionTitleStyle}"
-                           HorizontalAlignment="Center" />
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock Text="Най-много фалове"
+                               Style="{StaticResource SectionTitleStyle}"
+                               Margin="0" />
+                    <TextBlock Text="Топ 3 по брой извършени нарушения"
+                               FontSize="12"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,2,0,0" />
+                </StackPanel>
 
                 <Canvas x:Name="canvasMostFouls"
                         Grid.Row="1"

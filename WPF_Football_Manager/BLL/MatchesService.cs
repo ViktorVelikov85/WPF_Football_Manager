@@ -1,8 +1,8 @@
-﻿using WPF_Football_Manager.DAL;
-using WPF_Football_Manager.Models;
-using MySql.Data.MySqlClient;
+﻿using MySql.Data.MySqlClient;
 using System;
 using System.Data;
+using WPF_Football_Manager.DAL;
+using WPF_Football_Manager.Models;
 
 namespace WPF_Football_Manager.BLL
 {
@@ -15,7 +15,7 @@ namespace WPF_Football_Manager.BLL
 
         public void UpdateMatchResult(int matchId, int homeScore, int awayScore, DateTime matchDate)
         {
-            Match m = new Match
+            var match = new Match
             {
                 Id = matchId,
                 HomeScore = homeScore,
@@ -23,7 +23,7 @@ namespace WPF_Football_Manager.BLL
                 MatchDate = matchDate,
                 IsPlayed = true
             };
-            _matchRepo.Update(m);
+            _matchRepo.Update(match);
         }
 
         public DataTable GetPlayersForMatch(int homeId, int awayId) => _eventRepo.GetPlayersByClubs(homeId, awayId);
@@ -36,25 +36,20 @@ namespace WPF_Football_Manager.BLL
 
         public void AddFoul(int matchId, int playerId, int minute) => _eventRepo.AddFoul(matchId, playerId, minute);
 
-        public void DeleteEvent(int id, string eventType, int matchId)
-        {
-            _eventRepo.DeleteEvent(eventType, id);
-        }
+        public void DeleteEvent(int id, string eventType, int matchId) => _eventRepo.DeleteEvent(eventType, id);
 
         public string GetMatchScore(int matchId)
         {
             try
             {
-                string sql = "SELECT home_team_id, away_team_id FROM matches WHERE id = @id";
-                DataTable dt = Db.GetTable(sql, new[] { new MySqlParameter("@id", matchId) });
-                if (dt.Rows.Count == 0) return "0 - 0";
-
-                int homeClubId = Convert.ToInt32(dt.Rows[0]["home_team_id"]);
-                int awayClubId = Convert.ToInt32(dt.Rows[0]["away_team_id"]);
+                var (homeClubId, awayClubId) = GetMatchTeamIds(matchId);
+                if (homeClubId == -1)
+                {
+                    return "0 - 0";
+                }
 
                 int homeGoals = _eventRepo.GetGoalCountForTeam(matchId, homeClubId);
                 int awayGoals = _eventRepo.GetGoalCountForTeam(matchId, awayClubId);
-
                 return $"{homeGoals} - {awayGoals}";
             }
             catch
@@ -63,29 +58,44 @@ namespace WPF_Football_Manager.BLL
             }
         }
 
+        /// <summary>
+        /// Преизчислява головете на домакина и госта от записаните събития и обновява крайния резултат на срещата.
+        /// </summary>
         public void UpdateMatchResultFromEvents(int matchId, DateTime matchDate)
         {
             try
             {
-                // Намираме ID-тата на двата отбора за този мач
-                string sqlTeams = "SELECT home_team_id, away_team_id FROM matches WHERE id = @id";
-                DataTable dt = Db.GetTable(sqlTeams, new[] { new MySqlParameter("@id", matchId) });
-                if (dt.Rows.Count == 0) return;
+                var (homeClubId, awayClubId) = GetMatchTeamIds(matchId);
+                if (homeClubId == -1)
+                {
+                    return;
+                }
 
-                int homeClubId = Convert.ToInt32(dt.Rows[0]["home_team_id"]);
-                int awayClubId = Convert.ToInt32(dt.Rows[0]["away_team_id"]);
-
-                // Броим головете от събитията за всеки отбор
                 int homeScore = _eventRepo.GetGoalCountForTeam(matchId, homeClubId);
                 int awayScore = _eventRepo.GetGoalCountForTeam(matchId, awayClubId);
 
-                // Записваме обновения резултат обратно в базата
                 UpdateMatchResult(matchId, homeScore, awayScore, matchDate);
             }
             catch (Exception ex)
             {
-                throw new Exception("Грешка при автоматичното обновяване на резултата: " + ex.Message);
+                throw new Exception("Грешка при автоматичното обновяване на резултата: " + ex.Message, ex);
             }
+        }
+
+        private static (int HomeClubId, int AwayClubId) GetMatchTeamIds(int matchId)
+        {
+            const string sql = "SELECT home_team_id, away_team_id FROM matches WHERE id = @id";
+            DataTable dt = Db.GetTable(sql, new[] { new MySqlParameter("@id", matchId) });
+
+            if (dt.Rows.Count == 0)
+            {
+                return (-1, -1);
+            }
+
+            return (
+                Convert.ToInt32(dt.Rows[0]["home_team_id"]),
+                Convert.ToInt32(dt.Rows[0]["away_team_id"])
+            );
         }
     }
 }

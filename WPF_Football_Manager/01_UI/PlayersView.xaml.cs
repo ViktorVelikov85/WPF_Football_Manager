@@ -31,11 +31,11 @@ namespace WPF_Football_Manager.UI
             cboFilterPosition.SelectedIndex = 0;
 
             string positionLegend =
-                "Съкращения на позициите:\n" +
-                "• GK — Вратар (Goalkeeper)\n" +
-                "• DF — Защитник (Defender)\n" +
-                "• MF — Полузащитник (Midfielder)\n" +
-                "• FW — Нападател (Forward)";
+                "Позиции: " +
+                "• GK — Вратар " +
+                "• DF — Защитник " +
+                "• MF — Полузащитник " +
+                "• FW — Нападател";
 
             cboPosition.ToolTip = positionLegend;
             cboFilterPosition.ToolTip = positionLegend;
@@ -53,11 +53,12 @@ namespace WPF_Football_Manager.UI
                 cboClub.SelectedValuePath = "id";
                 cboClub.ItemsSource = clubs.DefaultView;
 
+                // Добавяме опция "Всички" в началото на филтърния списък
                 DataTable filterClubs = clubs.Copy();
-                DataRow row = filterClubs.NewRow();
-                row["id"] = 0;
-                row["name"] = "Всички";
-                filterClubs.Rows.InsertAt(row, 0);
+                DataRow allRow = filterClubs.NewRow();
+                allRow["id"] = 0;
+                allRow["name"] = "Всички";
+                filterClubs.Rows.InsertAt(allRow, 0);
 
                 cboFilterClub.DisplayMemberPath = "name";
                 cboFilterClub.SelectedValuePath = "id";
@@ -65,11 +66,7 @@ namespace WPF_Football_Manager.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Грешка при зареждане на клубове: " + ex.Message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show("Грешка при зареждане на клубове: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -77,21 +74,20 @@ namespace WPF_Football_Manager.UI
         {
             try
             {
-                DataTable dt = _playerService.GetPlayers();
-                PreparePlayersTable(dt);
-                dgvPlayers.ItemsSource = dt.DefaultView;
+                DataTable players = _playerService.GetPlayers();
+                AddLocalizedStatusColumn(players);
+                dgvPlayers.ItemsSource = players.DefaultView;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Грешка при зареждане на играчи: " + ex.Message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show("Грешка при зареждане на играчи: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void PreparePlayersTable(DataTable dt)
+        /// <summary>
+        /// Превежда системните статуси (Active/Injured/Suspended) в четлив български текст за таблицата.
+        /// </summary>
+        private static void AddLocalizedStatusColumn(DataTable dt)
         {
             if (!dt.Columns.Contains("status_bg"))
             {
@@ -100,24 +96,14 @@ namespace WPF_Football_Manager.UI
 
             foreach (DataRow row in dt.Rows)
             {
-                string statusInDb = row["status"]?.ToString() ?? "";
-
-                if (statusInDb == "Active" || statusInDb == "Активен")
+                string rawStatus = row["status"]?.ToString() ?? string.Empty;
+                row["status_bg"] = rawStatus switch
                 {
-                    row["status_bg"] = "Активен";
-                }
-                else if (statusInDb == "Injured" || statusInDb == "Контузен")
-                {
-                    row["status_bg"] = "Контузен";
-                }
-                else if (statusInDb == "Suspended" || statusInDb == "Наказан")
-                {
-                    row["status_bg"] = "Наказан";
-                }
-                else
-                {
-                    row["status_bg"] = statusInDb;
-                }
+                    "Active" or "Активен" => "Активен",
+                    "Injured" or "Контузен" => "Контузен",
+                    "Suspended" or "Наказан" => "Наказан",
+                    _ => rawStatus
+                };
             }
         }
 
@@ -128,26 +114,16 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            var player = MapInputsToModel();
-
+            Player player = MapInputsToModel();
             if (_playerService.SavePlayer(player, true, out string message))
             {
-                MessageBox.Show(
-                    message,
-                    "Информация",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
+                MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 LoadPlayers();
                 ClearInputs();
             }
             else
             {
-                MessageBox.Show(
-                    message,
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show(message, "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -155,11 +131,7 @@ namespace WPF_Football_Manager.UI
         {
             if (_selectedPlayerId == -1)
             {
-                MessageBox.Show(
-                    "Моля, изберете играч от таблицата!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, изберете играч от таблицата!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -168,27 +140,18 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            var player = MapInputsToModel();
+            Player player = MapInputsToModel();
             player.Id = _selectedPlayerId;
 
             if (_playerService.SavePlayer(player, false, out string message))
             {
-                MessageBox.Show(
-                    message,
-                    "Информация",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-
+                MessageBox.Show(message, "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 LoadPlayers();
                 ClearInputs();
             }
             else
             {
-                MessageBox.Show(
-                    message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show(message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -196,11 +159,7 @@ namespace WPF_Football_Manager.UI
         {
             if (_selectedPlayerId == -1)
             {
-                MessageBox.Show(
-                    "Моля, изберете играч за изтриване!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, изберете играч за изтриване!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -222,26 +181,20 @@ namespace WPF_Football_Manager.UI
         {
             if (dgvPlayers.SelectedItem is not DataRowView dataRow)
             {
-                MessageBox.Show(
-                    "Моля, първо изберете играч от таблицата!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                MessageBox.Show("Моля, първо изберете играч от таблицата!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            int pId = Convert.ToInt32(dataRow["id"]);
-            string pName = dataRow["full_name"]?.ToString() ?? "";
-            int? cId = dataRow["club_id"] != DBNull.Value
-                ? Convert.ToInt32(dataRow["club_id"])
-                : null;
-            string cName = dataRow["club_name"]?.ToString() ?? "Свободен агент";
+            int playerId = Convert.ToInt32(dataRow["id"]);
+            string playerName = dataRow["full_name"]?.ToString() ?? string.Empty;
+            int? clubId = dataRow["club_id"] != DBNull.Value ? Convert.ToInt32(dataRow["club_id"]) : null;
+            string clubName = dataRow["club_name"]?.ToString() ?? "Свободен агент";
 
-            TransfersWindow transferWnd = new TransfersWindow(pId, pName, cId, cName)
+            var transferWindow = new TransfersWindow(playerId, playerName, clubId, clubName)
             {
                 Owner = Window.GetWindow(this)
             };
-            transferWnd.ShowDialog();
+            transferWindow.ShowDialog();
             ApplyFilters();
         }
 
@@ -253,11 +206,11 @@ namespace WPF_Football_Manager.UI
             }
 
             _selectedPlayerId = Convert.ToInt32(dataRow["id"]);
-            string fullName = dataRow["full_name"]?.ToString() ?? "";
+            string fullName = dataRow["full_name"]?.ToString() ?? string.Empty;
 
-            string[] names = fullName.Split(new[] { ' ' }, 2);
-            txtFirstName.Text = names[0];
-            txtLastName.Text = names.Length > 1 ? names[1] : "";
+            string[] nameParts = fullName.Split(' ', 2);
+            txtFirstName.Text = nameParts[0];
+            txtLastName.Text = nameParts.Length > 1 ? nameParts[1] : string.Empty;
 
             SelectComboBoxItemByText(cboPosition, dataRow["position"]?.ToString());
             txtShirtNumber.Text = dataRow["shirt_number"]?.ToString() ?? "1";
@@ -267,22 +220,14 @@ namespace WPF_Football_Manager.UI
                 dtpBirthDate.SelectedDate = Convert.ToDateTime(dataRow["birth_date"]);
             }
 
-            string dbStatus = dataRow["status"]?.ToString() ?? "";
-            string uiStatus = dbStatus;
-
-            if (dbStatus == "Active")
+            string dbStatus = dataRow["status"]?.ToString() ?? string.Empty;
+            string uiStatus = dbStatus switch
             {
-                uiStatus = "Активен";
-            }
-            else if (dbStatus == "Injured")
-            {
-                uiStatus = "Контузен";
-            }
-            else if (dbStatus == "Suspended")
-            {
-                uiStatus = "Наказан";
-            }
-
+                "Active" => "Активен",
+                "Injured" => "Контузен",
+                "Suspended" => "Наказан",
+                _ => dbStatus
+            };
             SelectComboBoxItemByText(cboStatus, uiStatus);
 
             if (dataRow["club_id"] != DBNull.Value)
@@ -295,7 +240,7 @@ namespace WPF_Football_Manager.UI
             }
         }
 
-        private void SelectComboBoxItemByText(ComboBox comboBox, string? text)
+        private static void SelectComboBoxItemByText(ComboBox comboBox, string? text)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -303,7 +248,7 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            foreach (var item in comboBox.Items)
+            foreach (object item in comboBox.Items)
             {
                 if (item is ComboBoxItem cbi && cbi.Content?.ToString() == text)
                 {
@@ -315,14 +260,14 @@ namespace WPF_Football_Manager.UI
             comboBox.SelectedIndex = -1;
         }
 
-        private string GetSelectedComboBoxText(ComboBox comboBox)
+        private static string GetSelectedComboBoxText(ComboBox comboBox)
         {
             if (comboBox.SelectedItem is ComboBoxItem cbi)
             {
-                return cbi.Content?.ToString() ?? "";
+                return cbi.Content?.ToString() ?? string.Empty;
             }
 
-            return comboBox.SelectedItem?.ToString() ?? "";
+            return comboBox.SelectedItem?.ToString() ?? string.Empty;
         }
 
         private void ApplyFilters()
@@ -332,35 +277,23 @@ namespace WPF_Football_Manager.UI
                 return;
             }
 
-            int? clubId = (cboFilterClub.SelectedValue is int cid && cid > 0)
-                ? cid
-                : null;
-
-            string pos = GetSelectedComboBoxText(cboFilterPosition);
-            if (string.IsNullOrEmpty(pos))
+            int? clubId = (cboFilterClub.SelectedValue is int cid && cid > 0) ? cid : null;
+            string position = GetSelectedComboBoxText(cboFilterPosition);
+            if (string.IsNullOrEmpty(position))
             {
-                pos = "Всички";
+                position = "Всички";
             }
 
-            DataTable dt = _playerService.GetPlayers(clubId, pos, txtSearchName.Text.Trim());
-            PreparePlayersTable(dt);
-            dgvPlayers.ItemsSource = dt.DefaultView;
+            DataTable filtered = _playerService.GetPlayers(clubId, position, txtSearchName.Text.Trim());
+            AddLocalizedStatusColumn(filtered);
+            dgvPlayers.ItemsSource = filtered.DefaultView;
         }
 
-        private void txtSearchName_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
+        private void txtSearchName_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilters();
 
-        private void cboFilterClub_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
+        private void cboFilterClub_SelectedIndexChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
-        private void cboFilterPosition_SelectedIndexChanged(object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
+        private void cboFilterPosition_SelectedIndexChanged(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 
         private void btnClearFilters_Click(object sender, RoutedEventArgs e)
         {
@@ -371,7 +304,6 @@ namespace WPF_Football_Manager.UI
             {
                 cboFilterClub.SelectedIndex = 0;
             }
-
             cboFilterPosition.SelectedIndex = 0;
 
             _isInitializing = false;
@@ -381,16 +313,12 @@ namespace WPF_Football_Manager.UI
         private Player MapInputsToModel()
         {
             string uiStatus = GetSelectedComboBoxText(cboStatus);
-            string dbStatus = "Active";
-
-            if (uiStatus == "Контузен")
+            string dbStatus = uiStatus switch
             {
-                dbStatus = "Injured";
-            }
-            else if (uiStatus == "Наказан")
-            {
-                dbStatus = "Suspended";
-            }
+                "Контузен" => "Injured",
+                "Наказан" => "Suspended",
+                _ => "Active"
+            };
 
             int.TryParse(txtShirtNumber.Text.Trim(), out int shirtNumber);
 
@@ -409,31 +337,19 @@ namespace WPF_Football_Manager.UI
         {
             if (string.IsNullOrWhiteSpace(txtFirstName.Text) || string.IsNullOrWhiteSpace(txtLastName.Text))
             {
-                MessageBox.Show(
-                    "Моля, въведете Име и Фамилия на играча!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, въведете име и фамилия на играча!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
 
             if (cboPosition.SelectedIndex == -1 || cboClub.SelectedValue == null || cboStatus.SelectedIndex == -1)
             {
-                MessageBox.Show(
-                    "Моля, направете избор от всички падащи менюта!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, попълнете всички задължителни полета!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
 
             if (!int.TryParse(txtShirtNumber.Text.Trim(), out int num) || num < 1 || num > 99)
             {
-                MessageBox.Show(
-                    "Моля, въведете валиден номер на тениската (от 1 до 99)!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Номерът на фланелката трябва да е между 1 и 99!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
 
@@ -454,9 +370,6 @@ namespace WPF_Football_Manager.UI
             dgvPlayers.SelectedItem = null;
         }
 
-        private void btnClear_Click(object sender, RoutedEventArgs e)
-        {
-            ClearInputs();
-        }
+        private void btnClear_Click(object sender, RoutedEventArgs e) => ClearInputs();
     }
 }

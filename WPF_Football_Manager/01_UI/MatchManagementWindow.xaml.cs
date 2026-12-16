@@ -55,43 +55,24 @@ namespace WPF_Football_Manager.UI
             try
             {
                 _playersTable = _matchesService.GetPlayersForMatch(_homeTeamId, _awayTeamId);
-
                 cboPlayers.ItemsSource = null;
                 cboPlayers.Items.Clear();
 
                 foreach (DataRow row in _playersTable.Rows)
                 {
-                    string fullName = "";
+                    // Извличаме форматирания низ "Име (Отбор)" от колона player_info или резервна колона
+                    string displayName = _playersTable.Columns.Contains("player_info")
+                        ? row["player_info"]?.ToString() ?? string.Empty
+                        : row[1]?.ToString() ?? string.Empty;
 
-                    if (_playersTable.Columns.Contains("full_name"))
-                    {
-                        fullName = row["full_name"]?.ToString() ?? "";
-                    }
-                    else if (_playersTable.Columns.Contains("first_name") && _playersTable.Columns.Contains("last_name"))
-                    {
-                        fullName = $"{row["first_name"]} {row["last_name"]}";
-                    }
-                    else if (_playersTable.Columns.Contains("first_name_bg") || _playersTable.Columns.Contains("last_name_bg"))
-                    {
-                        fullName = $"{row[1]} {row[2]}";
-                    }
-                    else
-                    {
-                        fullName = row[1]?.ToString() ?? "";
-                    }
-
-                    cboPlayers.Items.Add(fullName);
+                    cboPlayers.Items.Add(displayName);
                 }
 
                 cboPlayers.SelectedIndex = -1;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Грешка при зареждане на футболисти: " + ex.Message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show("Грешка при зареждане на футболисти: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -99,20 +80,15 @@ namespace WPF_Football_Manager.UI
         {
             try
             {
-                DataTable eventsDt = _matchesService.GetMatchEvents(_matchId);
-                dgvEvents.ItemsSource = eventsDt.DefaultView;
-
+                dgvEvents.ItemsSource = _matchesService.GetMatchEvents(_matchId).DefaultView;
                 lblResult.Text = _matchesService.GetMatchScore(_matchId);
 
+                // Синхронизираме крайния резултат в таблицата matches спрямо добавените голове
                 _matchesService.UpdateMatchResultFromEvents(_matchId, _matchDate);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Грешка при обновяване на хронологията и резултата: " + ex.Message,
-                    "Грешка",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                MessageBox.Show("Грешка при обновяване на хронологията: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -120,11 +96,7 @@ namespace WPF_Football_Manager.UI
         {
             if (cboPlayers.SelectedIndex == -1 || cboEventType.SelectedItem == null)
             {
-                MessageBox.Show(
-                    "Моля, изберете събитие и футболист!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, изберете събитие и футболист!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -135,35 +107,30 @@ namespace WPF_Football_Manager.UI
 
             if (!int.TryParse(txtMinute.Text.Trim(), out int minute) || minute < 0 || minute > 120)
             {
-                MessageBox.Show(
-                    "Моля, въведете валидна минута (от 0 до 120)!",
-                    "Внимание",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
+                MessageBox.Show("Моля, въведете валидна минута (от 0 до 120)!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             DataRow selectedPlayerRow = _playersTable.Rows[cboPlayers.SelectedIndex];
-
-            string selectedEvent = (cboEventType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+            string selectedEvent = (cboEventType.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
             int playerId = Convert.ToInt32(selectedPlayerRow["id"]);
             int playerClubId = Convert.ToInt32(selectedPlayerRow["club_id"]);
 
-            if (selectedEvent == "Гол")
+            switch (selectedEvent)
             {
-                _matchesService.AddGoal(_matchId, playerId, playerClubId, minute);
-            }
-            else if (selectedEvent == "Жълт картон" || selectedEvent == "Червен картон")
-            {
-                _matchesService.AddCard(_matchId, playerId, selectedEvent, minute);
-            }
-            else if (selectedEvent == "Фаул")
-            {
-                _matchesService.AddFoul(_matchId, playerId, minute);
+                case "Гол":
+                    _matchesService.AddGoal(_matchId, playerId, playerClubId, minute);
+                    break;
+                case "Жълт картон":
+                case "Червен картон":
+                    _matchesService.AddCard(_matchId, playerId, selectedEvent, minute);
+                    break;
+                case "Фаул":
+                    _matchesService.AddFoul(_matchId, playerId, minute);
+                    break;
             }
 
             RefreshEventsAndScore();
-
             txtMinute.Text = Math.Min(minute + 1, 120).ToString();
         }
 
@@ -183,7 +150,7 @@ namespace WPF_Football_Manager.UI
             if (result == MessageBoxResult.Yes)
             {
                 int id = Convert.ToInt32(dataRow["id"]);
-                string eventType = dataRow["event_type"]?.ToString() ?? "";
+                string eventType = dataRow["event_type"]?.ToString() ?? string.Empty;
 
                 _matchesService.DeleteEvent(id, eventType, _matchId);
                 RefreshEventsAndScore();

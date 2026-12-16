@@ -3,18 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="Трансфер на играч"
-        Width="960"
-        Height="680"
-        MinWidth="840"
-        MinHeight="580"
+        Width="920"
+        Height="650"
+        MinWidth="820"
+        MinHeight="560"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
         FontFamily="{materialDesign:MaterialDesignFont}"
-        FontSize="15"
+        FontSize="14"
         Loaded="Window_Loaded">
 
-    <Grid Margin="20">
+    <Grid Margin="22">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="16" />
@@ -29,26 +29,25 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <DockPanel Grid.Row="0" Margin="0,0,0,14">
                     <TextBlock Text="Предишни трансфери"
                                Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                Margin="0" />
 
                     <TextBox x:Name="txtSearchNameTransfer"
-                             Width="280"
-                             FontSize="15.5"
+                             Width="270"
+                             FontSize="13.5"
                              HorizontalAlignment="Right"
-                             materialDesign:HintAssist.Hint="Търси играч по име..."
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Търсене на играч..."
                              materialDesign:TextFieldAssist.HasClearButton="True"
-                             ToolTip="Търсене в историята на трансферите"
                              TextChanged="txtSearchNameTransfer_TextChanged" />
                 </DockPanel>
 
                 <DataGrid x:Name="dgvTransfers"
                           Grid.Row="1"
-                          FontSize="15"
-                          RowHeight="40"
+                          RowHeight="38"
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserAddRows="False"
@@ -57,38 +56,45 @@
                           HeadersVisibility="Column"
                           SelectionMode="Single"
                           SelectionUnit="FullRow"
-                          HorizontalScrollBarVisibility="Auto"
-                          Background="{DynamicResource CardBackgroundBrush}"
-                          Foreground="{DynamicResource TextPrimaryBrush}"
-                          BorderBrush="{DynamicResource BorderSubtleBrush}"
-                          BorderThickness="1">
+                          HorizontalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Играч"
                                             Binding="{Binding player_name}"
                                             Width="1.4*"
-                                            MinWidth="150" />
+                                            MinWidth="150">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
                         <DataGridTextColumn Header="Стар отбор"
                                             Binding="{Binding old_club_name}"
                                             Width="*"
                                             MinWidth="120" />
+
                         <DataGridTextColumn Header="Нов отбор"
                                             Binding="{Binding new_club_name}"
                                             Width="*"
                                             MinWidth="120" />
+
                         <DataGridTextColumn Header="Сума (€)"
                                             Binding="{Binding transfer_fee, StringFormat={}{0:#,##0} €}"
-                                            Width="145">
+                                            Width="140">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="HorizontalAlignment" Value="Right" />
                                     <Setter Property="VerticalAlignment" Value="Center" />
-                                    <Setter Property="Margin" Value="0,0,10,0" />
+                                    <Setter Property="Margin" Value="0,0,8,0" />
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
+
                         <DataGridTextColumn Header="Дата"
                                             Binding="{Binding transfer_date, StringFormat=dd.MM.yyyy}"
-                                            Width="125">
+                                            Width="120">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="HorizontalAlignment" Value="Center" />
@@ -102,65 +108,63 @@
         </Border>
 
         <!-- ДОЛНА КАРТА: Параметри на новия трансфер -->
-        <Border Grid.Row="2" Style="{StaticResource AppCardStyle}">
+        <Border Grid.Row="2" Style="{StaticResource AppCardStyle}" Padding="20,18">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="16" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="20" />
-                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="165" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
                     <TextBox x:Name="txtPlayer"
-                             FontSize="15.5"
+                             FontSize="14"
                              IsReadOnly="True"
-                             Margin="0,0,0,14"
-                             materialDesign:HintAssist.Hint="Избран играч"
-                             ToolTip="Името на избрания за трансфер футболист" />
+                             Margin="0,0,0,12"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Избран играч" />
 
                     <TextBox x:Name="txtFromClub"
-                             FontSize="15.5"
+                             FontSize="14"
                              IsReadOnly="True"
-                             Margin="0,0,0,14"
-                             materialDesign:HintAssist.Hint="Настоящ отбор"
-                             ToolTip="Клубът, от който играчът напуска" />
+                             Margin="0,0,0,12"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Настоящ отбор" />
 
                     <DatePicker x:Name="dtpTransferDate"
-                                FontSize="15.5"
-                                materialDesign:HintAssist.Hint="Дата на трансфер"
-                                ToolTip="Дата на сключване на трансфера" />
+                                FontSize="14"
+                                Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                materialDesign:HintAssist.Hint="Дата на трансфер" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
                     <ComboBox x:Name="cboToClub"
-                              FontSize="15.5"
-                              Margin="0,0,0,14"
-                              materialDesign:HintAssist.Hint="Нов отбор *"
-                              ToolTip="Изберете новия отбор на играча (трябва да е различен от настоящия)" />
+                              FontSize="14"
+                              Margin="0,0,0,12"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              materialDesign:HintAssist.Hint="Нов отбор *" />
 
                     <TextBox x:Name="txtFee"
                              Text="0"
-                             FontSize="15.5"
-                             materialDesign:HintAssist.Hint="Трансферна сума (€)"
-                             ToolTip="Въведете сума в евро (0 за свободен трансфер)" />
+                             FontSize="14"
+                             Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                             materialDesign:HintAssist.Hint="Трансферна сума (€)" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="4" VerticalAlignment="Center">
                     <Button x:Name="btnTransfer"
-                            Content="Трансфер"
+                            Content="Потвърди трансфер"
                             Style="{StaticResource SuccessButtonStyle}"
-                            Height="46"
-                            Margin="0,0,0,12"
-                            ToolTip="Потвърждава трансфера и премества играча в новия клуб"
+                            Height="40"
+                            Margin="0,0,0,10"
                             Click="btnTransfer_Click" />
 
                     <Button x:Name="btnClear"
                             Content="Изчисти"
                             Style="{StaticResource NeutralButtonStyle}"
-                            Height="42"
-                            ToolTip="Нулира избора на нов отбор и сумата"
+                            Height="38"
                             Click="btnClear_Click" />
                 </StackPanel>
             </Grid>

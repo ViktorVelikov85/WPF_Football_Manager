@@ -41,13 +41,12 @@ namespace WPF_Football_Manager.UI
                 }
 
                 _isInitializing = false;
-
                 LoadStandings();
             }
             catch (Exception ex)
             {
                 _isInitializing = false;
-                MessageBox.Show("Грешка при зареждане на лигите: " + ex.Message);
+                MessageBox.Show("Грешка при зареждане на лигите: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -66,28 +65,22 @@ namespace WPF_Football_Manager.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Грешка при изчисляване на класирането: " + ex.Message);
+                MessageBox.Show("Грешка при изчисляване на класирането: " + ex.Message, "Грешка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void cboLeagues_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_isInitializing)
+            if (!_isInitializing)
             {
-                return;
+                LoadStandings();
             }
-
-            LoadStandings();
         }
 
         private void btnRefresh_Click(object sender, RoutedEventArgs e)
         {
             LoadStandings();
-            MessageBox.Show(
-                "Класирането беше обновено успешно!",
-                "Информация",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            MessageBox.Show("Класирането беше обновено успешно!", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

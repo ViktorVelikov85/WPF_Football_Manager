@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-             FontSize="15"
+             FontSize="14"
              Loaded="UserControl_Loaded">
 
     <Grid>
@@ -13,35 +13,34 @@
         </Grid.RowDefinitions>
 
         <!-- ГОРНА КАРТА: Избор на лига -->
-        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Padding="18,14">
+        <Border Grid.Row="0" Style="{StaticResource AppCardStyle}" Padding="16,14">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Първенство:"
-                               FontSize="16"
+                               FontSize="14"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}"
                                VerticalAlignment="Center"
-                               Margin="0,0,14,0" />
+                               Margin="0,0,12,0" />
 
                     <ComboBox x:Name="cboLeagues"
-                              Width="340"
-                              FontSize="15.5"
+                              Width="320"
+                              FontSize="14"
                               VerticalAlignment="Center"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
                               materialDesign:HintAssist.Hint="Изберете лига"
-                              ToolTip="Изберете първенство, за да видите актуалното класиране"
                               SelectionChanged="cboLeagues_SelectionChanged" />
                 </StackPanel>
 
                 <Button x:Name="btnRefresh"
                         DockPanel.Dock="Right"
-                        Style="{StaticResource SuccessButtonStyle}"
-                        Height="42"
-                        Padding="20,0"
-                        ToolTip="Преизчислява класирането спрямо последните въведени резултати"
+                        Style="{StaticResource WarningButtonStyle}"
+                        Height="38"
+                        Padding="16,0"
                         Click="btnRefresh_Click">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon Kind="Refresh" Width="20" Height="20" VerticalAlignment="Center" />
-                        <TextBlock Text="Презареди" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center" />
+                        <TextBlock Text="Обнови" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </DockPanel>
@@ -50,8 +49,7 @@
         <!-- ОСНОВНА КАРТА: Таблица с класирането -->
         <Border Grid.Row="2" Style="{StaticResource AppCardStyle}">
             <DataGrid x:Name="dgvStandings"
-                      FontSize="16"
-                      RowHeight="44"
+                      RowHeight="42"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       CanUserAddRows="False"
@@ -60,75 +58,43 @@
                       HeadersVisibility="Column"
                       SelectionMode="Single"
                       SelectionUnit="FullRow"
-                      HorizontalScrollBarVisibility="Auto"
-                      Background="{DynamicResource CardBackgroundBrush}"
-                      Foreground="{DynamicResource TextPrimaryBrush}"
-                      BorderBrush="{DynamicResource BorderSubtleBrush}"
-                      BorderThickness="1">
+                      HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Отбор"
                                         Binding="{Binding ClubName}"
                                         Width="2*"
-                                        MinWidth="180" />
+                                        MinWidth="180">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
 
                     <DataGridTextColumn Header="Мачове"
                                         Binding="{Binding MatchesPlayed}"
-                                        Width="*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Общ брой изиграни мачове" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
-                    </DataGridTextColumn>
+                                        Width="*" />
 
                     <DataGridTextColumn Header="Победи"
                                         Binding="{Binding Wins}"
-                                        Width="*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Спечелени срещи (всяка победа носи 3 точки)" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
-                    </DataGridTextColumn>
+                                        Width="*" />
 
                     <DataGridTextColumn Header="Равни"
                                         Binding="{Binding Draws}"
-                                        Width="*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Равни срещи (всяко равенство носи 1 точка)" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
-                    </DataGridTextColumn>
+                                        Width="*" />
 
                     <DataGridTextColumn Header="Загуби"
                                         Binding="{Binding Losses}"
-                                        Width="*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Загубени срещи (0 точки)" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
-                    </DataGridTextColumn>
+                                        Width="*" />
 
                     <DataGridTextColumn Header="Голова разлика"
                                         Binding="{Binding GoalDifference}"
-                                        Width="1.25*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Вкарани голове минус допуснати голове" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
-                    </DataGridTextColumn>
+                                        Width="1.25*" />
 
                     <DataGridTextColumn Header="Точки"
                                         Binding="{Binding Points}"
                                         Width="*">
-                        <DataGridTextColumn.HeaderStyle>
-                            <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
-                                <Setter Property="ToolTip" Value="Общ сбор точки (Победа = 3 т., Равен = 1 т.)" />
-                            </Style>
-                        </DataGridTextColumn.HeaderStyle>
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="FontWeight" Value="Bold" />
